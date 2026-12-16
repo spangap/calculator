@@ -1,0 +1,22 @@
+# spangap/calculator — a calculator with Basic, Scientific and Programmer modes,
+# on the device screen and in the browser.
+#
+# One engine, written twice: calc_engine.cpp for the LCD app and calc.ts for
+# the browser window, held to the same answers by test/vectors.txt. Neither
+# half talks to the other — each surface calculates on its own — so the
+# straddle has no storage API beyond the LCD app's remembered s.calc.* modes.
+schema_version: 1
+name: spangap/calculator
+prefix: calc
+version: 0.1.0
+firmware: esp-idf
+browser: browser
+platforms: [idf]
+# CalculatorApp is an LcdApp: this entry installs its launcher tile. The class
+# lives under conditional/spangap-lcd/, so without the screen staged neither the
+# trampoline nor the class compiles and the browser window is all that remains.
+services:
+  - { class: CalculatorApp, header: calculator_app.h, when: spangap/spangap-lcd }
+# Adds the "Calculator" Dock app and self-mounts its window.
+browser_register:
+  - call: registerCalculator

@@ -1,0 +1,9 @@
+description: "calculator: a Basic, Scientific and Programmer calculator — an LCD launcher app and a browser Dock window over one engine."
+url: https://github.com/spangap/calculator
+version: "0.1.0"
+license: "Apache-2.0"
+# Cross-straddle deps go in straddle.yaml, not here. Only the IDF baseline is
+# declared.
+dependencies:
+  idf:
+    version: ">=5.5"

@@ -1,0 +1,254 @@
+# Calculator test vectors, read by both engines' tests:
+#   browser   node --experimental-strip-types browser/test/vectors.test.ts
+#   device    esp-idf/test/host/test_engine.cpp (build line in its header)
+#
+#   eval <cfg> | <expression> | <formatted answer, or !syntax !div0 !domain !overflow>
+#   keys <cfg> | <key ids, space-separated> | <expression shown> | <answer line>
+#
+# <cfg>: "deg" or "rad" (Basic/Scientific), or "prog <hex|dec|oct|bin> <8|16|32|64>
+# <signed|unsigned>". An eval answer is ungrouped, and a programmer one is in
+# decimal (signed or not as the cfg says) whatever base it was typed in; a keys line
+# shows the display as drawn: grouped, with the answer line being the result
+# after '=', "!<message>" after a failed '=', "~<preview>" while typing, or
+# empty.
+
+# ---- arithmetic ----
+eval deg | 1+2 | 3
+eval deg | 2+3×4 | 14
+eval deg | (2+3)×4 | 20
+eval deg | 7÷2 | 3.5
+eval deg | 1÷3 | 0.333333333333333
+eval deg | 2÷3 | 0.666666666666667
+eval deg | 10−4−3 | 3
+eval deg | 2^3^2 | 512
+eval deg | −2^2 | −4
+eval deg | (−2)^2 | 4
+eval deg | 2^−2 | 0.25
+eval deg | 2*3/4-1 | 0.5
+eval deg | 0.1+0.2 | 0.3
+eval deg | 0.1+0.2−0.3 | 0
+eval deg | 1.1×1.1 | 1.21
+eval deg | 1÷0 | !div0
+eval deg | 0÷0 | !div0
+eval deg | 5 mod 3 | 2
+eval deg | −7 mod 3 | 2
+eval deg | 7 mod −3 | −2
+eval deg | 5 mod 0 | !div0
+eval deg | 1+ | !syntax
+eval deg | ×2 | !syntax
+eval deg | () | !syntax
+eval deg | 1.2.3 | !syntax
+eval deg | 2) | !syntax
+eval deg | (1+2 | 3
+eval deg | ((2 | 2
+eval deg | 2(3) | 6
+eval deg | (1+1)(2+2) | 8
+eval deg | 1÷2π | 0.159154943091895
+eval deg | 2π | 6.28318530717959
+
+# ---- percent ----
+eval deg | 50% | 0.5
+eval deg | 50+10% | 55
+eval deg | 50−10% | 45
+eval deg | 200×10% | 20
+eval deg | 10%×200 | 20
+
+# ---- formatting ----
+eval deg | 123456789×1000000 | 123456789000000
+eval deg | 1234567890×1000000 | 1.23456789E15
+eval deg | 1÷10000000 | 0.0000001
+eval deg | 1÷100000000 | 1E−8
+eval deg | 2E3 | 2000
+eval deg | 1.5E−3 | 0.0015
+eval deg | 1E308×10 | !overflow
+eval deg | 2^0.5 | 1.4142135623731
+eval deg | −0 | 0
+eval deg | 9999999999999999 | 1E16
+
+# ---- scientific ----
+eval deg | sin(30) | 0.5
+eval deg | sin(180) | 0
+eval deg | cos(90) | 0
+eval deg | cos(60) | 0.5
+eval deg | tan(45) | 1
+eval deg | tan(90) | !domain
+eval deg | tan(−45) | −1
+eval deg | sin(−90) | −1
+eval deg | sin(390) | 0.5
+eval deg | sin⁻¹(0.5) | 30
+eval deg | cos⁻¹(−1) | 180
+eval deg | tan⁻¹(1) | 45
+eval deg | sin⁻¹(2) | !domain
+eval rad | sin(π) | 0
+eval rad | cos(π) | −1
+eval rad | sin(π÷6) | 0.5
+eval rad | tan(π÷2) | !domain
+eval rad | sin(1E−20) | 1E−20
+eval rad | sin⁻¹(1) | 1.5707963267949
+eval deg | sinh(0) | 0
+eval deg | cosh(0) | 1
+eval deg | tanh⁻¹(1) | !domain
+eval deg | cosh⁻¹(0.5) | !domain
+eval deg | ln(e) | 1
+eval deg | ln(0) | !domain
+eval deg | log(1000) | 3
+eval deg | log₂(1024) | 10
+eval deg | log(−1) | !domain
+eval deg | √(16) | 4
+eval deg | √(2) | 1.4142135623731
+eval deg | √(−1) | !domain
+eval deg | ³√(27) | 3
+eval deg | ³√(−8) | −2
+eval deg | 27 yroot 3 | 3
+eval deg | (−32) yroot 5 | −2
+eval deg | −16 yroot 4 | −2
+eval deg | 16 yroot 4 | 2
+eval deg | (−16) yroot 4 | !domain
+eval deg | 2 yroot 0 | !domain
+eval deg | e^(1) | 2.71828182845905
+eval deg | 10^(3) | 1000
+eval deg | 5! | 120
+eval deg | 0! | 1
+eval deg | 170! | 7.25741561530799E306
+eval deg | 171! | !overflow
+eval deg | (−1)! | !domain
+eval deg | 0.5! | 0.886226925452758
+eval deg | 2.5! | 3.32335097044784
+eval deg | (−0.5)! | 1.77245385090552
+eval deg | (−1.5)! | −3.54490770181103
+eval deg | 3² | 9
+eval deg | 2³ | 8
+eval deg | 4⁻¹ | 0.25
+eval deg | 0⁻¹ | !div0
+eval deg | abs(−5) | 5
+eval deg | 0^−1 | !div0
+eval deg | (−8)^0.5 | !domain
+eval deg | 2sin(30) | 1
+eval deg | 3!² | 36
+eval deg | π | 3.14159265358979
+eval deg | e | 2.71828182845905
+
+# ---- programmer ----
+eval prog hex 64 signed | FF | 255
+eval prog hex 64 signed | FF+1 | 256
+eval prog hex 64 signed | 0F AND 3C | 12
+eval prog hex 64 signed | F0 OR 0F | 255
+eval prog hex 64 signed | FF XOR 0F | 240
+eval prog hex 64 signed | NOT 0 | −1
+eval prog hex 8 unsigned | NOT 0 | 255
+eval prog hex 8 signed | 7F+1 | −128
+eval prog hex 8 unsigned | FF+1 | 0
+eval prog hex 64 signed | 1 << 4 | 16
+eval prog hex 64 signed | 1 << 64 | 0
+eval prog dec 8 signed | −128 >> 1 | −64
+eval prog dec 8 unsigned | 128 >> 1 | 64
+eval prog hex 8 unsigned | 81 RoL 1 | 3
+eval prog hex 8 unsigned | 81 RoR 1 | 192
+eval prog hex 8 unsigned | 81 RoL 9 | 3
+eval prog dec 64 signed | 7÷2 | 3
+eval prog dec 64 signed | −7÷2 | −3
+eval prog dec 64 signed | −7 mod 3 | −1
+eval prog dec 64 signed | 1÷0 | !div0
+eval prog dec 64 signed | −9223372036854775808÷−1 | −9223372036854775808
+eval prog dec 64 unsigned | 18446744073709551615 | 18446744073709551615
+eval prog dec 64 signed | 18446744073709551615 | −1
+eval prog dec 16 signed | 6 NAND 3 | −3
+eval prog dec 16 signed | 6 NOR 3 | −8
+eval prog dec 64 signed | 2+3 AND 4 | 4
+eval prog dec 64 signed | 1+2 << 1 | 6
+eval prog dec 64 signed | 2(3+1) | 8
+eval prog bin 8 unsigned | 1010 AND 0110 | 2
+eval prog oct 64 signed | 17+1 | 16
+eval prog oct 64 signed | 8 | !syntax
+eval prog dec 64 signed | FF | !syntax
+eval prog hex 64 signed | ff and 0f | 15
+
+# ---- keys: basic entry ----
+keys deg | 1 2 + 3 = | 12+3 | 15
+keys deg | 1 2 3 4 5 6 7 | 1,234,567 |
+keys deg | 1 2 3 4 . 5 6 7 8 | 1,234.5678 |
+keys deg | 0 0 5 | 5 |
+keys deg | . 5 | 0.5 |
+keys deg | 1 . . 2 | 1.2 |
+keys deg | 1 + × 2 | 1×2 | ~2
+keys deg | 1 × − 2 | 1×−2 | ~−2
+keys deg | 1 × − + 2 | 1+2 | ~3
+keys deg | − 5 = | −5 | −5
+keys deg | + 5 | 0+5 | ~5
+keys deg | 1 + 2 | 1+2 | ~3
+keys deg | 1 + | 1+ |
+keys deg | 1 ⌫ | |
+keys deg | 1 + ⌫ 2 | 12 |
+keys deg | 1 ÷ 0 = | 1÷0 | !Can't divide by 0
+keys deg | 1 ÷ 0 = ⌫ 2 = | 1÷2 | 0.5
+keys deg | 2 + 3 = 4 | 4 |
+keys deg | 2 + 3 = + 4 = | 5+4 | 9
+keys deg | 2 + 3 = = | 5+3 | 8
+keys deg | 2 × 3 = = = | 18×3 | 54
+keys deg | 1 ÷ 3 = × 3 = | 0.333333333333333×3 | 1
+keys deg | 2 + 3 = AC | |
+keys deg | 2 + 3 = ⌫ | |
+keys deg | 5 ± | (−5 |
+keys deg | 5 ± ± | 5 |
+keys deg | 2 + 5 ± | 2+(−5 | ~−3
+keys deg | 2 + 5 ± = | 2+(−5) | −3
+keys deg | 7 = ± | 7 | −7
+keys deg | 5 0 + 1 0 % = | 50+10% | 55
+keys deg | 9 = 1 + 1 = | 1+1 | 2
+
+# ---- keys: scientific ----
+keys deg | sin 3 0 = | sin(30) | 0.5
+keys deg | sin 3 0 ) = | sin(30) | 0.5
+keys deg | 2nd sin 0 . 5 = | sin⁻¹(0.5) | 30
+keys deg | 2nd 2nd sin | sin( |
+keys deg | hyp sin 0 = | sinh(0) | 0
+keys deg | hyp 2nd sin 1 = | sinh⁻¹(1) | 0.881373587019543
+keys deg | sin ⌫ | |
+keys deg | 2 pi | 2π | ~6.28318530717959
+keys deg | pi 2 | π×2 | ~6.28318530717959
+keys deg | 2 2nd pi | 2e | ~5.43656365691809
+keys deg | e ± | (−e | ~−2.71828182845905
+keys deg | ( 1 + 2 ) 3 | (1+2)×3 | ~9
+keys deg | 2 ( 3 | 2(3 | ~6
+keys deg | ( 1 + 2 ) ) | (1+2) | ~3
+keys deg | 3 sq | 3² | ~9
+keys deg | 3 = sq = | 3² | 9
+keys deg | 2 pow10 | 2×10^( |
+keys deg | 2 pow10 3 = | 2×10^(3) | 2,000
+keys deg | 1 EE 3 | 1E3 | ~1,000
+keys deg | 1 EE − 3 = | 1E−3 | 0.001
+keys deg | 1 EE 3 EE | 1E3 | ~1,000
+keys deg | 1 EE . | 1E |
+keys deg | 2 ^ 1 0 = | 2^10 | 1,024
+keys deg | 5 ! = | 5! | 120
+keys deg | 8 yroot 3 = | 8 yroot 3 | 2
+keys deg | 8 yroot ⌫ | 8 |
+keys deg | 5 mod 3 = | 5 mod 3 | 2
+keys deg | 3 0 = sin | sin( |
+keys deg | 4 recip = | 4⁻¹ | 0.25
+keys deg | 2 + 3 = Ans × 2 = | Ans×2 | 10
+keys deg | 1 2 MC M+ AC MR × 2 = | 12×2 | 24
+keys deg | 5 M+ M+ AC MR = | 10 | 10
+keys deg | sqrt 1 6 = | √(16) | 4
+keys deg | cbrt 2 7 = | ³√(27) | 3
+keys rad | pi ÷ 2 = sin | sin( |
+keys rad | sin pi = | sin(π) | 0
+
+# ---- keys: programmer ----
+keys prog hex 64 signed | F F + 1 = | FF+1 | 100
+keys prog hex 64 signed | F F F F F | F FFFF |
+keys prog hex 64 signed | F F AND 0 F = | FF AND F | F
+keys prog hex 64 signed | F F AND ⌫ | FF |
+keys prog hex 64 signed | NOT 0 = | NOT 0 | FFFF FFFF FFFF FFFF
+keys prog dec 64 signed | NOT 0 = | NOT 0 | −1
+keys prog dec 8 signed | 1 2 7 + 1 = | 127+1 | −128
+keys prog dec 8 unsigned | 2 5 5 | 255 |
+keys prog dec 8 unsigned | 2 5 6 | 25 |
+keys prog hex 8 unsigned | F F F | FF |
+keys prog dec 64 signed | 9 . 5 | 95 |
+keys prog dec 64 signed | 1 0 0 0 0 | 10,000 |
+keys prog bin 8 unsigned | 1 0 1 2 | 101 |
+keys prog dec 64 signed | 6 × 7 = = | 42×7 | 294
+keys prog dec 64 signed | 1 << 3 = = | 8 << 3 | 64
+keys prog dec 64 signed | 5 ± = | (−5) | −5
+keys prog oct 64 signed | 7 + 1 = | 7+1 | 10

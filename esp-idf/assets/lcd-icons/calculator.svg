@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"
+     stroke="#eef3f8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Calculator: a body, its display, and a keypad of 3 × 4 keys -->
+  <rect x="13" y="5" width="38" height="54" rx="6"/>
+  <line x1="21" y1="15" x2="43" y2="15"/>
+  <g fill="#eef3f8" stroke="none">
+    <rect x="19" y="23" width="7" height="5" rx="1.2"/>
+    <rect x="28.5" y="23" width="7" height="5" rx="1.2"/>
+    <rect x="38" y="23" width="7" height="5" rx="1.2"/>
+    <rect x="19" y="31" width="7" height="5" rx="1.2"/>
+    <rect x="28.5" y="31" width="7" height="5" rx="1.2"/>
+    <rect x="38" y="31" width="7" height="5" rx="1.2"/>
+    <rect x="19" y="39" width="7" height="5" rx="1.2"/>
+    <rect x="28.5" y="39" width="7" height="5" rx="1.2"/>
+    <rect x="38" y="39" width="7" height="5" rx="1.2"/>
+    <rect x="19" y="47" width="7" height="5" rx="1.2"/>
+    <rect x="28.5" y="47" width="7" height="5" rx="1.2"/>
+    <rect x="38" y="47" width="7" height="5" rx="1.2"/>
+  </g>
+</svg>

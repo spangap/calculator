@@ -5,7 +5,7 @@
 #   eval <cfg> | <expression> | <formatted answer, or !syntax !div0 !domain !overflow>
 #   keys <cfg> | <key ids, space-separated> | <expression shown> | <answer line>
 #
-# <cfg>: "deg" or "rad" (Basic/Scientific), or "prog <hex|dec|oct|bin> <8|16|32|64>
+# <cfg>: "deg", "rad" or "grad" (Basic/Scientific), or "prog <hex|dec|oct|bin> <8|16|32|64>
 # <signed|unsigned>". An eval answer is ungrouped, and a programmer one is in
 # decimal (signed or not as the cfg says) whatever base it was typed in; a keys line
 # shows the display as drawn: grouped, with the answer line being the result
@@ -75,6 +75,9 @@ eval deg | tan(90) | !domain
 eval deg | tan(−45) | −1
 eval deg | sin(−90) | −1
 eval deg | sin(390) | 0.5
+eval deg | sin(45) | 0.707106781186548
+eval deg | cos(135) | −0.707106781186548
+eval deg | sin(−45) | −0.707106781186548
 eval deg | sin⁻¹(0.5) | 30
 eval deg | cos⁻¹(−1) | 180
 eval deg | tan⁻¹(1) | 45
@@ -85,6 +88,19 @@ eval rad | sin(π÷6) | 0.5
 eval rad | tan(π÷2) | !domain
 eval rad | sin(1E−20) | 1E−20
 eval rad | sin⁻¹(1) | 1.5707963267949
+eval grad | sin(100) | 1
+eval grad | sin(200) | 0
+eval grad | cos(200) | −1
+eval grad | sin(500) | 1
+eval grad | sin(50) | 0.707106781186548
+eval grad | tan(50) | 1
+eval grad | tan(150) | −1
+eval grad | tan(100) | !domain
+eval grad | tan(−50) | −1
+eval grad | sin⁻¹(1) | 100
+eval grad | cos⁻¹(−1) | 200
+eval grad | tan⁻¹(1) | 50
+eval grad | sin⁻¹(0.5) | 33.3333333333333
 eval deg | sinh(0) | 0
 eval deg | cosh(0) | 1
 eval deg | tanh⁻¹(1) | !domain
@@ -233,6 +249,7 @@ keys deg | sqrt 1 6 = | √(16) | 4
 keys deg | cbrt 2 7 = | ³√(27) | 3
 keys rad | pi ÷ 2 = sin | sin( |
 keys rad | sin pi = | sin(π) | 0
+keys grad | sin 1 0 0 = | sin(100) | 1
 
 # ---- keys: programmer ----
 keys prog hex 64 signed | F F + 1 = | FF+1 | 100

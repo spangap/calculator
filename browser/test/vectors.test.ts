@@ -17,7 +17,7 @@ function setup(cfg: string): Calc {
     c.setSigned(w[3] === 'signed')
   } else {
     c.setMode('sci')
-    c.setAngle(w[0] as 'deg' | 'rad')
+    c.setAngle(w[0] as 'deg' | 'rad' | 'grad')
   }
   return c
 }

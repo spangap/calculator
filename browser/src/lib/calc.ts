@@ -10,7 +10,7 @@
  */
 
 export type Mode = 'basic' | 'sci' | 'prog'
-export type Angle = 'deg' | 'rad'
+export type Angle = 'deg' | 'rad' | 'grad'
 export type Base = 2 | 8 | 10 | 16
 export type Word = 8 | 16 | 32 | 64
 export type ErrCode = 'syntax' | 'div0' | 'domain' | 'overflow'
@@ -183,19 +183,27 @@ function addSnap(a: number, b: number): number {
  * tiny, is a multiple of π the double could not hold exactly. */
 const snapTrig = (r: number, x: number) => (Math.abs(x) > 0.1 && Math.abs(r) < 1e-15 * Math.max(1, Math.abs(x)) ? 0 : r)
 
-function trig(name: string, x: number, deg: boolean): number {
-  if (deg) {
+/* Units in a full circle: 360 degrees, 400 gradians; 0 for radians. */
+const CIRCLE: Record<Angle, number> = { deg: 360, grad: 400, rad: 0 }
+
+function trig(name: string, x: number, circle: number): number {
+  if (circle) {
+    const half = circle / 2, quarter = circle / 4, eighth = circle / 8
     if (name === 'tan') {
-      const r = ((x % 180) + 180) % 180
-      if (r === 90) fail('domain')
+      const r = ((x % half) + half) % half
+      if (r === quarter) fail('domain')
       if (r === 0) return 0
-      if (r === 45) return 1
-      if (r === 135) return -1
-      return Math.tan(r * Math.PI / 180)
+      if (r === eighth) return 1
+      if (r === quarter + eighth) return -1
+      return Math.tan(r * Math.PI / half)
     }
-    const r = ((x % 360) + 360) % 360
-    if (r % 90 === 0) return (name === 'sin' ? [0, 1, 0, -1] : [1, 0, -1, 0])[r / 90]
-    return name === 'sin' ? Math.sin(r * Math.PI / 180) : Math.cos(r * Math.PI / 180)
+    const r = ((x % circle) + circle) % circle
+    if (r % quarter === 0) return (name === 'sin' ? [0, 1, 0, -1] : [1, 0, -1, 0])[r / quarter]
+    if (r % eighth === 0) {
+      const k = (r / eighth - 1) / 2   /* 45°, 135°, 225°, 315° */
+      return (name === 'sin' ? [1, 1, -1, -1] : [1, -1, -1, 1])[k] * Math.SQRT1_2
+    }
+    return name === 'sin' ? Math.sin(r * Math.PI / half) : Math.cos(r * Math.PI / half)
   }
   if (name === 'tan') {
     if (snapTrig(Math.cos(x), x) === 0) fail('domain')
@@ -204,10 +212,10 @@ function trig(name: string, x: number, deg: boolean): number {
   return snapTrig(name === 'sin' ? Math.sin(x) : Math.cos(x), x)
 }
 
-function applyFunc(name: string, x: number, deg: boolean): number {
-  const toAng = (r: number) => (deg ? r * 180 / Math.PI : r)
+function applyFunc(name: string, x: number, circle: number): number {
+  const toAng = (r: number) => (circle ? r * (circle / 2) / Math.PI : r)
   switch (name) {
-    case 'sin': case 'cos': case 'tan': return trig(name, x, deg)
+    case 'sin': case 'cos': case 'tan': return trig(name, x, circle)
     case 'asin': if (x < -1 || x > 1) fail('domain'); return toAng(Math.asin(x))
     case 'acos': if (x < -1 || x > 1) fail('domain'); return toAng(Math.acos(x))
     case 'atan': return toAng(Math.atan(x))
@@ -354,7 +362,7 @@ class Parser {
       if (this.peek()?.k === 'rp') this.p++
       else if (this.p < this.t.length) fail('syntax')
       if (k.k === 'lp') return { v: inner.v, i: 0n, pct: false }
-      return { v: applyFunc(k.s, inner.v, this.c.angle === 'deg'), i: 0n, pct: false }
+      return { v: applyFunc(k.s, inner.v, CIRCLE[this.c.angle]), i: 0n, pct: false }
     }
     return fail('syntax')
   }

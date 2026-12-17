@@ -147,7 +147,8 @@ void loadSettings()
     g_loaded = true;
     std::string m = storageGetStr("s.calc.mode", "basic");
     g_calc.setMode(m == "sci" ? Mode::SCI : m == "prog" ? Mode::PROG : Mode::BASIC);
-    g_calc.setAngle(storageGetStr("s.calc.angle", "deg") != "rad");
+    std::string a = storageGetStr("s.calc.angle", "deg");
+    g_calc.setAngle(a == "rad" ? calc::Angle::RAD : a == "grad" ? calc::Angle::GRAD : calc::Angle::DEG);
     int w = storageGetInt("s.calc.word", 64);
     g_calc.setWord(w == 8 || w == 16 || w == 32 ? w : 64);
     int b = storageGetInt("s.calc.base", 10);
@@ -332,8 +333,11 @@ void onChipA(lv_event_t*)
         g_calc.setWord(w);
         storageSet("s.calc.word", w);
     } else {
-        g_calc.setAngle(!g_calc.deg);
-        storageSet("s.calc.angle", g_calc.deg ? "deg" : "rad");
+        /* DEG → RAD → GRAD → DEG */
+        calc::Angle next = g_calc.angle == calc::Angle::DEG ? calc::Angle::RAD
+                         : g_calc.angle == calc::Angle::RAD ? calc::Angle::GRAD : calc::Angle::DEG;
+        g_calc.setAngle(next);
+        storageSet("s.calc.angle", next == calc::Angle::RAD ? "rad" : next == calc::Angle::GRAD ? "grad" : "deg");
     }
     refresh();
 }
@@ -527,7 +531,7 @@ void refresh()
         pillText(s_chipA, w);
         pillText(s_chipB, g_calc.sgn ? "signed" : "unsigned");
     } else if (s_chipA) {
-        pillText(s_chipA, g_calc.deg ? "DEG" : "RAD");
+        pillText(s_chipA, g_calc.angle == calc::Angle::RAD ? "RAD" : g_calc.angle == calc::Angle::GRAD ? "GRAD" : "DEG");
     }
     showIf(s_memLbl, g_calc.memory != 0 && !g_calc.prog());
 

@@ -18,6 +18,7 @@ namespace {
 const char* const MINUS = "\xE2\x88\x92";   /* − */
 const double kPi = 3.141592653589793;
 const double kE  = 2.718281828459045;
+const double kSqrtHalf = 0.7071067811865476;   /* Math.SQRT1_2 */
 
 bool startsWith(const std::string& s, size_t p, const char* t)
 {
@@ -240,23 +241,32 @@ double snapTrig(double r, double x)
     return std::fabs(x) > 0.1 && std::fabs(r) < 1e-15 * std::max(1.0, std::fabs(x)) ? 0 : r;
 }
 
-double trig(const std::string& name, double x, bool deg)
+/* Units in a full circle: 360 degrees, 400 gradians; 0 for radians. */
+double circleOf(Angle a) { return a == Angle::DEG ? 360 : a == Angle::GRAD ? 400 : 0; }
+
+double trig(const std::string& name, double x, double circle)
 {
-    if (deg) {
+    if (circle) {
+        double half = circle / 2, quarter = circle / 4, eighth = circle / 8;
         if (name == "tan") {
-            double r = std::fmod(std::fmod(x, 180) + 180, 180);
-            if (r == 90) fail(Err::DOMAIN);
+            double r = std::fmod(std::fmod(x, half) + half, half);
+            if (r == quarter) fail(Err::DOMAIN);
             if (r == 0) return 0;
-            if (r == 45) return 1;
-            if (r == 135) return -1;
-            return std::tan(r * kPi / 180);
+            if (r == eighth) return 1;
+            if (r == quarter + eighth) return -1;
+            return std::tan(r * kPi / half);
         }
-        double r = std::fmod(std::fmod(x, 360) + 360, 360);
-        if (std::fmod(r, 90) == 0) {
+        double r = std::fmod(std::fmod(x, circle) + circle, circle);
+        if (std::fmod(r, quarter) == 0) {
             static const double S[] = { 0, 1, 0, -1 }, C[] = { 1, 0, -1, 0 };
-            return name == "sin" ? S[(int)(r / 90)] : C[(int)(r / 90)];
+            return name == "sin" ? S[(int)(r / quarter)] : C[(int)(r / quarter)];
         }
-        return name == "sin" ? std::sin(r * kPi / 180) : std::cos(r * kPi / 180);
+        if (std::fmod(r, eighth) == 0) {
+            static const double S[] = { 1, 1, -1, -1 }, C[] = { 1, -1, -1, 1 };
+            int k = ((int)(r / eighth) - 1) / 2;   /* 45°, 135°, 225°, 315° */
+            return (name == "sin" ? S[k] : C[k]) * kSqrtHalf;
+        }
+        return name == "sin" ? std::sin(r * kPi / half) : std::cos(r * kPi / half);
     }
     if (name == "tan") {
         if (snapTrig(std::cos(x), x) == 0) fail(Err::DOMAIN);
@@ -265,10 +275,10 @@ double trig(const std::string& name, double x, bool deg)
     return snapTrig(name == "sin" ? std::sin(x) : std::cos(x), x);
 }
 
-double applyFunc(const std::string& n, double x, bool deg)
+double applyFunc(const std::string& n, double x, double circle)
 {
-    auto toAng = [deg](double r) { return deg ? r * 180 / kPi : r; };
-    if (n == "sin" || n == "cos" || n == "tan") return trig(n, x, deg);
+    auto toAng = [circle](double r) { return circle ? r * (circle / 2) / kPi : r; };
+    if (n == "sin" || n == "cos" || n == "tan") return trig(n, x, circle);
     if (n == "asin") { if (x < -1 || x > 1) fail(Err::DOMAIN); return toAng(std::asin(x)); }
     if (n == "acos") { if (x < -1 || x > 1) fail(Err::DOMAIN); return toAng(std::acos(x)); }
     if (n == "atan") return toAng(std::atan(x));
@@ -424,7 +434,7 @@ private:
             if (peek() && peek()->k == TK::RP) m_p++;
             else if (m_p < m_t.size()) fail(Err::SYNTAX);
             if (k.k == TK::LP) return real(inner.v);
-            return real(applyFunc(k.s, inner.v, m_c.deg));
+            return real(applyFunc(k.s, inner.v, circleOf(m_c.angle)));
         }
         fail(Err::SYNTAX);
         return Val();
@@ -793,7 +803,7 @@ Cfg Calc::cfg() const
 {
     Cfg c;
     c.prog = prog();
-    c.deg = deg;
+    c.angle = angle;
     c.base = base;
     c.word = word;
     c.sgn = sgn;

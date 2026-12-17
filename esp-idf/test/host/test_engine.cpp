@@ -38,7 +38,7 @@ static void setup(Calc& c, const std::vector<std::string>& w)
         c.setSigned(w[3] == "signed");
     } else {
         c.setMode(Mode::SCI);
-        c.setAngle(w[0] == "deg");
+        c.setAngle(w[0] == "rad" ? Angle::RAD : w[0] == "grad" ? Angle::GRAD : Angle::DEG);
     }
 }
 

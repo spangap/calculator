@@ -23,6 +23,7 @@
             <div class="seg small">
               <button :class="{ on: c.angle === 'deg' }" @click="setAngle('deg')">DEG</button>
               <button :class="{ on: c.angle === 'rad' }" @click="setAngle('rad')">RAD</button>
+              <button :class="{ on: c.angle === 'grad' }" @click="setAngle('grad')">GRAD</button>
             </div>
           </template>
           <template v-else-if="c.mode === 'prog'">
@@ -117,7 +118,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, toRaw, watch } from 'vue'
 import FloatingWindow from 'spangap-browser/components/FloatingWindow.vue'
 import { focusedWindowId } from 'spangap-browser/lib/windows'
-import { Calc, group, type Base, type HistoryEntry, type Mode, type Word } from '../lib/calc'
+import { Calc, group, type Angle, type Base, type HistoryEntry, type Mode, type Word } from '../lib/calc'
 
 const props = defineProps<{ visible: boolean; title: string; focusToken?: number }>()
 const emit = defineEmits<{ 'update:visible': [value: boolean] }>()
@@ -173,7 +174,7 @@ function readJson<T>(key: string, fallback: T): T {
 const c = reactive(new Calc()) as Calc
 const prefs = readJson<Record<string, unknown>>(PREFS_KEY, {})
 if (['basic', 'sci', 'prog'].includes(prefs.mode as string)) c.setMode(prefs.mode as Mode)
-if (prefs.angle === 'deg' || prefs.angle === 'rad') c.setAngle(prefs.angle)
+if (prefs.angle === 'deg' || prefs.angle === 'rad' || prefs.angle === 'grad') c.setAngle(prefs.angle)
 if (WORDS.includes(prefs.word as Word)) c.setWord(prefs.word as Word)
 if ([2, 8, 10, 16].includes(prefs.base as number)) c.setBase(prefs.base as Base)
 if (typeof prefs.signed === 'boolean') c.setSigned(prefs.signed)
@@ -196,7 +197,7 @@ watch(() => c.history.length && c.history[0], () => {
 })
 
 const setMode = (m: Mode) => c.setMode(m)
-const setAngle = (a: 'deg' | 'rad') => c.setAngle(a)
+const setAngle = (a: Angle) => c.setAngle(a)
 const setWord = (w: Word) => c.setWord(w)
 const setSigned = (s: boolean) => c.setSigned(s)
 const setBase = (b: Base) => c.setBase(b)

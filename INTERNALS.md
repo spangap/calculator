@@ -74,8 +74,10 @@ static makes the C++ engine single-task, which it is: it runs on the lcd task.
 - Display rounding is 15 significant digits (`%.14e` / `toExponential(14)`),
   which hides binary-fraction noise (`sin(30°)` is 0.49999999999999994).
 - `addSnap`: a `+`/`−` result smaller than 1e−14 of the larger operand is 0.
-- Degree trig reduces mod 360 (tan mod 180) and returns exact values at the
-  multiples of 90° (and tan 45°/135°), with tan 90° an error. Radian sin/cos
+- Degree and gradian trig share one path, parameterised by the units in a
+  circle (360, 400). It reduces mod a circle (tan mod a half) and returns
+  exact values at every multiple of an eighth of a circle — 0, ±1, ±√½, tan
+  ±1 — with tan at a quarter an error. Radian sin/cos
   within 1e−15·max(1,|x|) of zero, for |x| > 0.1, is 0; tan is an error where
   cos snaps to 0.
 - `n!` is an exact product for integers to 170 (171 overflows a double).

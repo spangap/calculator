@@ -13,8 +13,8 @@ digit / function / constant          → start a new expression
 ```
 
 A calculator in three modes. **Basic** is the four-function keypad with
-percent. **Scientific** adds trigonometry (degrees or radians, hyperbolic,
-inverses), logarithms, powers and roots, factorial, scientific notation, a
+percent. **Scientific** adds trigonometry (degrees, radians or gradians —
+400 to the circle — hyperbolic, inverses), logarithms, powers and roots, factorial, scientific notation, a
 memory and the previous answer. **Programmer** works in 8-, 16-, 32- or 64-bit
 two's-complement integers, shows every value in hex, decimal, octal and binary
 at once, and has the bitwise operators, shifts and rotates.
@@ -110,7 +110,7 @@ Esc stays the shell's Back.
 ## On the device screen
 
 The app is **Calculator** in the launcher. The display shows the mode pills
-(Basic, Sci, Prog), the mode's settings — DEG/RAD in Scientific, the word size
+(Basic, Sci, Prog), the mode's settings — DEG/RAD/GRAD in Scientific, the word size
 and signed/unsigned in Programmer, each a tap to change — and ≡ for the
 history. Below it, the keys fill what is left of the screen: the function block
 beside the numpad on a wide screen, above it on a tall one. On a screen under
@@ -146,7 +146,7 @@ stored, and nothing is read by any other straddle.
 | Key | Values | Default | Meaning |
 |---|---|---|---|
 | `s.calc.mode` | `basic`, `sci`, `prog` | `basic` | the mode last used |
-| `s.calc.angle` | `deg`, `rad` | `deg` | Scientific's angle unit |
+| `s.calc.angle` | `deg`, `rad`, `grad` | `deg` | Scientific's angle unit |
 | `s.calc.base` | `16`, `10`, `8`, `2` | `10` | Programmer's input base |
 | `s.calc.word` | `64`, `32`, `16`, `8` | `64` | Programmer's word size in bits |
 | `s.calc.signed` | `1`, `0` | `1` | Programmer's decimal is two's complement |

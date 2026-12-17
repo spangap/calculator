@@ -21,12 +21,13 @@ namespace calc {
 
 enum class Mode : uint8_t { BASIC, SCI, PROG };
 enum class Err : uint8_t { NONE, SYNTAX, DIV0, DOMAIN, OVERFLOW };
+enum class Angle : uint8_t { DEG, RAD, GRAD };
 
 const char* errorText(Err e);
 
 struct Cfg {
     bool     prog   = false;
-    bool     deg    = true;     /* angles in degrees, else radians */
+    Angle    angle  = Angle::DEG;
     int      base   = 10;       /* 2, 8, 10 or 16 */
     int      word   = 64;       /* 8, 16, 32 or 64 */
     bool     sgn    = true;     /* decimal reads the word as two's complement */
@@ -63,7 +64,7 @@ struct HistoryEntry {
 class Calc {
 public:
     Mode mode = Mode::BASIC;
-    bool deg  = true;
+    Angle angle = Angle::DEG;
     int  base = 10;
     int  word = 64;
     bool sgn  = true;
@@ -100,7 +101,7 @@ public:
     const char* keyLabel(const char* id) const;
 
     void setMode(Mode m);
-    void setAngle(bool degrees) { deg = degrees; }
+    void setAngle(Angle a) { angle = a; }
     void setBase(int b);
     void setWord(int w);
     void setSigned(bool s);
